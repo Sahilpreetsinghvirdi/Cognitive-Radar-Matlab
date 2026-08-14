@@ -1,139 +1,252 @@
-# Cognitive Radar System & Threat Interception Simulation (MATLAB)
+<div align="center">
 
-An end-to-end cognitive radar and autonomous air-defense interception simulation in **MATLAB**. Features a live animated tactical PPI radar console, phased-array beamforming, matched-filter pulse compression, Range-Doppler processing, OS-CFAR target detection, cognitive waveform adaptation, and an automated surface-to-air interceptor missile system countering an evasive hostile drone.
+# 🛰️ Cognitive Radar & Autonomous Threat Interception System
+### *Real-Time Phased-Array Radar Processing, Cognitive Resource Allocation & Surface-to-Air Proportional Navigation Interception in MATLAB*
 
----
+[![MATLAB](https://img.shields.io/badge/Platform-MATLAB%20R2020a+-blue.svg?logo=mathworks&logoColor=white)](https://www.mathworks.com/products/matlab.html)
+[![Signal Processing](https://img.shields.io/badge/Domain-Signal%20Processing%20%26%20Radar-green.svg)](https://en.wikipedia.org/wiki/Radar_signal_characteristics)
+[![License](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-Yes-emerald.svg)](https://github.com/Sahilpreetsinghvirdi/Cognitive-Radar-Matlab)
+[![Author](https://img.shields.io/badge/Author-Sahilpreet%20Singh%20Virdi-cyan.svg)](https://github.com/Sahilpreetsinghvirdi)
 
-## 🎯 Key Capabilities & Highlights
-
-| Feature | Description |
-| :--- | :--- |
-| **Tactical PPI Console** | Real-time 360° rotating radar sweep with realistic phosphor decay trails and multi-target tracking. |
-| **Hostile Drone Obstacle** | Inbound low-RCS combat drone (`HOSTILE-UAV`) performing evasive S-turns toward the defended base perimeter. |
-| **Autonomous Interception** | Surface-to-Air Interceptor Missile (`INT-01`) utilizing **Proportional Navigation (PN)** lead guidance with real-time collision calculation, proximity fuse, and explosive blast shockwave effects. |
-| **Cognitive Adaptation** | Dynamic Track-While-Scan (TWS) mode switching, energy dwell steering, sensitive threshold modulation, and waveform selection (Search Chirp vs. Threat Burst). |
-| **Live Multi-Panel HUD** | Simultaneous PPI Scope, Range-Doppler signature heatmap, A-Scope range power profile with adaptive CFAR line, and Fire Control Intercept Telemetry HUD. |
+[Overview](#-overview) • [Key Capabilities](#-key-capabilities) • [System Architecture](#-system-architecture) • [Mathematical Formulations](#-mathematical-formulations) • [Console Layout](#-tactical-console-layout) • [Quick Start](#-quick-start) • [Specifications](#-technical-specifications)
 
 ---
 
-## 📡 Radar Architecture & Parameters
+</div>
 
-```mermaid
-graph TD
-    A[Cognitive Waveform Engine] -->|LFM Chirp / High-Res Burst| B[Phased Array Transmitter 10 GHz]
-    B -->|X-band EM Propagation| C[Airspace: Civilian Aircraft + Hostile Drone]
-    C -->|Radar Echoes + Thermal Noise| D[8x8 Uniform Rectangular Array 64 Elements]
-    D -->|True Time Delay Weights| E[Digital Beamformer]
-    E -->|Matched Filter| F[Pulse Compression FFT]
-    F -->|2D Windowed FFT| G[Range-Doppler Processing]
-    G -->|Ordered-Statistics CFAR| H[Target Detection & Threat Classifier]
-    H -->|Threat Geometry & Closing Velocity| I[Cognitive Resource Manager]
-    I -->|Waveform / PRF / Dwell Feedback| A
-    H -->|Lead Collision Triangle / LOS Rate| J[Fire Control & PN Missile Interceptor]
+## 📌 Overview
+
+**Cognitive-Radar-Matlab** is a comprehensive, military-grade radar signal processing and autonomous air-defense interception simulation developed in **MATLAB**. 
+
+Unlike conventional static simulations, this framework features a **live, fully interactive Plan Position Indicator (PPI) tactical radar console** operating at ~12.5 FPS. It incorporates full physical-layer simulation — from **phased-array true-time-delay beamforming**, **matched-filter pulse compression**, and **2D Range-Doppler FFTs** to **Ordered-Statistics Constant False Alarm Rate (OS-CFAR)** detection, **cognitive closed-loop waveform adaptation**, and an autonomous **Mach 1.3+ Surface-to-Air Interceptor Missile (`INT-01`)** utilizing **Proportional Navigation (PN)** to neutralize evasive, low-RCS hostile drone threats.
+
+```
+                          ┌───────────────────────────┐
+                          │  COGNITIVE RADAR SYSTEM   │
+                          │   10 GHz Phased-Array     │
+                          └─────────────┬─────────────┘
+                                        │  X-Band LFM Chirps
+                                        ▼
+      [ AIRSPACE TARGETS ] ◄─────────────────────────► [ HOSTILE DRONE ]
+      Civilian & Commercial                             Low-RCS Inbound (180 m/s)
+               │                                                │
+               │ Echoes + Clutter + Thermal Noise               │
+               ▼                                                │
+     ┌──────────────────┐                                       │
+     │ DIGITAL RECEIVER │                                       │
+     │ 8x8 Phased Array │                                       │
+     └─────────┬────────┘                                       │
+               │                                                │
+               ▼                                                │
+     ┌──────────────────┐                                       │
+     │ SIGNAL PROCESSOR │                                       │
+     │ • Matched Filter │                                       │
+     │ • Range-Doppler  │                                       │
+     │ • OS-CFAR Engine │                                       │
+     └─────────┬────────┘                                       │
+               │ Threat Acquisition                             │
+               ▼                                                │
+     ┌──────────────────┐        Telemetry & Lead Intercept     │
+     │  COGNITIVE LOOP  ├──────────────────────────────────┐    │
+     │ Waveform & Dwell │                                  │    │
+     └──────────────────┘                                  ▼    ▼
+                                                   ┌──────────────────┐
+                                                   │  SAM INTERCEPTOR │
+                                                   │   Mach 1.3+ PN   │
+                                                   │ (Lethal Proximity)│
+                                                   └──────────────────┘
 ```
 
-### Technical Specifications
+---
 
-- **Carrier Frequency ($f_c$):** $10.0\text{ GHz}$ (X-Band)
-- **Peak Transmit Power ($P_t$):** $10\text{ kW}$
-- **Phased Array Antenna:** $8 \times 8$ Uniform Rectangular Array (URA, 64 elements, $\lambda/2$ spacing)
-- **Antenna Gain ($G_t$):** $52\text{ dBi}$
-- **ADC Sampling Rate ($R_s$):** $2.0\text{ MHz}$
-- **Chirp Bandwidth ($BW$):** $12.0\text{ MHz}$ (Range resolution: $\approx 12.5\text{ m}$)
-- **Pulse Repetition Frequency ($PRF$):** $10\text{ kHz}$
-- **Detection Algorithm:** 2D / 1D Ordered-Statistics Constant False Alarm Rate (OS-CFAR)
-- **Interceptor Speed:** $420\text{ m/s}$ (Mach 1.3+) with $4.0\times$ PN guidance gain
+## ✨ Key Capabilities
+
+- **🖥️ Real-Time Animated PPI Display:** 
+  - Dynamic 360° rotating radar sweep line with realistic multi-layer phosphor-decay afterglow.
+  - Range rings (5 km to 20 km), 30° azimuth spokes, and a 6 km inner critical defense perimeter ring.
+  - Multi-target tracking with color-coded classification tags and historical track trail vectors.
+
+- **🛸 Evasive Hostile Drone Obstacle (`HOSTILE-UAV`):**
+  - High-speed combat drone ($v = 180\text{ m/s} \approx 650\text{ km/h}$) with low radar cross-section ($\sigma = 2.5\text{ dBsm}$).
+  - Executes sinusoidal evasive maneuvers and S-turns as it approaches the defended asset zone.
+
+- **🚀 Autonomous Surface-to-Air Interception (`INT-01`):**
+  - Mach 1.3+ ($420\text{ m/s}$) interceptor missile with **True Proportional Navigation (PN)** guidance ($N = 4.0$, max lateral acceleration $25G$).
+  - Real-time **Predicted Intercept Point (PIP)** calculation and dynamic Time-To-Go ($TTG$) estimation.
+  - Proximity detonation fuse ($R_{\text{rel}} < 220\text{ m}$) triggering an expanding blast shockwave animation.
+
+- **🧠 Cognitive Closed-Loop Adaptation:**
+  - **Surveillance Mode:** Transmits wide search chirps during routine airspace patrol.
+  - **Threat Engagement Mode (TWS):** Upon hostile detection, the radar autonomously shifts energy dwell, sharpens CFAR threshold sensitivity, and switches to high-resolution pulse bursts while linking continuous tracking telemetry to the missile guidance datalink.
+
+- **📊 Comprehensive Multi-Panel Telemetry:**
+  - **Range-Doppler Heatmap:** Live 2D signature map separating stationary clutter, civilian air traffic, and high-Doppler threat spikes.
+  - **A-Scope:** Oscilloscope-style fast-time power profile with dynamic CFAR threshold overlay.
+  - **Fire Control HUD:** Real-time distance-to-target countdown, closing velocity ($V_c$), time-to-intercept, and Kill Probability ($P_k$).
 
 ---
 
-## 🚀 How to Run
+## 📐 Mathematical Formulations
 
-### 1. Interactive Live Radar & Drone Interception Console
-Open MATLAB, navigate to the `Cognitive Radar` directory, and run:
+### 1. Radar Range Equation (Signal Power)
+The peak power received from a target of Radar Cross Section (RCS) $\sigma$ at range $R$ is modeled as:
+
+$$P_r = \frac{P_t \cdot G_t^2 \cdot \lambda^2 \cdot \sigma}{(4\pi)^3 \cdot R^4 \cdot L}$$
+
+Where:
+- $P_t = 10\text{ kW}$ (Peak Transmit Power)
+- $G_t = 52\text{ dBi}$ (Array Directivity Gain)
+- $\lambda = \frac{c}{f_c} = 0.02998\text{ m}$ (Wavelength at $10\text{ GHz}$)
+- $R$ = Slant range from antenna to target
+
+### 2. Linear Frequency Modulated (LFM) Chirp & Matched Filtering
+The transmitted baseband waveform is:
+
+$$s(t) = \text{rect}\left(\frac{t}{T_p}\right) \exp\left(j \pi \frac{B}{T_p} t^2\right)$$
+
+Matched filtering is performed in the frequency domain for fast real-time convolution:
+
+$$y[n] = \mathcal{F}^{-1} \left\{ \mathcal{F}\{x[n]\} \cdot H_{\text{MF}}(f) \right\}, \quad \text{where } H_{\text{MF}}(f) = S^*(f)$$
+
+### 3. Ordered-Statistics CFAR (OS-CFAR)
+To avoid target masking in dense multi-target environments, the detection threshold $T$ is computed from sorted reference cells:
+
+$$x_{(1)} \le x_{(2)} \le \dots \le x_{(k)} \le \dots \le x_{(N)}$$
+
+$$\text{Threshold} = \alpha_{\text{CFAR}} \cdot x_{(k)}, \quad \text{where } k = \lceil 0.80 \cdot N \rceil$$
+
+### 4. Proportional Navigation (PN) Missile Guidance
+The missile guidance computer generates lateral acceleration commands perpendicular to the instantaneous missile-target Line of Sight (LOS):
+
+$$\vec{a}_{\text{cmd}} = N \cdot V_c \cdot \dot{\lambda}_{\text{LOS}}$$
+
+Where:
+- $N = 4.0$ is the navigation ratio.
+- $V_c = -\frac{d R_{\text{rel}}}{dt}$ is the closing velocity.
+- $\dot{\lambda}_{\text{LOS}} = \frac{r_x v_{y,\text{rel}} - r_y v_{x,\text{rel}}}{R_{\text{rel}}^2}$ is the LOS rotation rate.
+
+---
+
+## 🎛️ Tactical Console Layout
+
+```
+========================================================================================================
+[ AIR DEFENSE COGNITIVE RADAR ]  SECTOR: NORTH-EAST  |  THREAT: ACTIVE  |  INTERCEPTOR: AUTO-DEFENSE
+========================================================================================================
+
++------------------------------------------------------+-----------------------------------------------+
+|                                                      |         RANGE-DOPPLER SIGNATURE MAP           |
+|                PPI TACTICAL SCOPE                    |  +-----------------------------------------+  |
+|                                                      |  |  (Live Doppler vs. Range Heatmap)       |  |
+|                    [000° N]                          |  |  Hot Colormap / CFAR Detections         |  |
+|                       |                              |  |  Cyan (+): Civilian Air Traffic         |  |
+|            \          |          /                   |  |  Red (★): Hostile UAV Doppler Spike     |  |
+|               \       |       /                      |  +-----------------------------------------+  |
+|                  \    |    /                         +-----------------------+-----------------------+
+|   [270° W] -----------+----------- [090° E]          |   A-SCOPE (RANGE)     |   FIRE CONTROL HUD    |
+|                  /    |    \                         |  +-----------------+  |  +-----------------+  |
+|               /       |       \                      |  | Green: Echo Pwr |  |  | MODE: TWS THREAT|  |
+|            /          |          \                   |  | Red: CFAR Thresh|  |  | TARGET: HOSTILE |  |
+|                    [180° S]                          |  | Red V: Drone Echo|  |  | RNG: 12.4 km    |  |
+|                                                      |  +-----------------+  |  | TTG: 4.2 s      |  |
+|  - Green Sweep with Phosphor Afterglow Decay         |  Power (dB) vs. Range |  | DIST: 2,150 m   |  |
+|  - Squares: Tracked Civilian Aircraft                |  Profile with Noise   |  | P_k: 96 %       |  |
+|  - Red Star: Hostile Inbound Combat Drone            |  Floor Identification |  | STATE: TERMINAL |  |
+|  - Cyan Diamond: Mach 1.3 SAM Interceptor            |                       |  | [SPACE] FIRE    |  |
+|  - Yellow Line: Predicted Intercept Point (PIP)      |                       |  +-----------------+  |
+|  - Expanding Orange Shockwave: Target Kill Blast     |                       |                       |
++------------------------------------------------------+-----------------------+-----------------------+
+```
+
+---
+
+## ⚡ Quick Start
+
+### Prerequisites
+- **MATLAB R2020a or later**
+- *Signal Processing Toolbox* (recommended)
+
+### Installation
+Clone the repository and open the workspace in MATLAB:
+
+```bash
+git clone https://github.com/Sahilpreetsinghvirdi/Cognitive-Radar-Matlab.git
+cd Cognitive-Radar-Matlab
+```
+
+### Running the Live Tactical Console
+Inside the MATLAB command window, execute:
 
 ```matlab
 cognitive_radar_live
 ```
 
-#### Controls:
-- **`SPACEBAR` / Mouse Click:** Manually trigger missile interceptor launch at any time.
-- **Auto-Defense Mode:** Interceptor will automatically launch when a hostile drone penetrates within the $16\text{ km}$ outer engagement envelope.
-- **Close Window:** Safely terminates the animation loop and timer threads.
+#### Interactive Controls
+| Key / Action | Function |
+| :--- | :--- |
+| **`SPACEBAR`** | Manually launch an interceptor missile immediately |
+| **`Left Mouse Click`** | Manually launch an interceptor missile |
+| **Automatic Mode** | Fire control auto-engages threat within $16.5\text{ km}$ envelope |
+| **Close Figure** | Safely terminates animation loop and cleans up timers |
 
 ---
 
-### 2. Static End-to-End Analysis Simulation
-To run the full static Monte Carlo signal cube analysis and output diagnostic figures:
+### Running the Static End-to-End Analysis
+To execute the comprehensive static signal processing benchmark:
 
 ```matlab
 cognitive_radar_simulation
 ```
 
-This generates:
-- Multi-channel radar signal cube ($N_{\text{fast}} \times N_{\text{slow}} \times N_{\text{ant}}$)
-- 2D Range-Doppler contour map with CFAR detections
-- Array beam pattern with azimuth/elevation cuts
-- Range and velocity estimation error distributions
+Generates diagnostic figures detailing:
+- True-time-delay phased array beam pattern (Azimuth / Elevation)
+- Coherent pulse compression signal cube
+- 2D OS-CFAR detection map and threshold evaluation
+- Tracking residuals and range/velocity estimation error histograms
 
 ---
 
-## 🖥️ Tactical Display Overview
+## ⚙️ Technical Specifications
 
-```
-+-------------------------------------------------------------------------------+
-|                      PPI TACTICAL AIR SITUATION DISPLAY                       |
-|                                                                               |
-|      [000° N]                               Range-Doppler Signature Map       |
-|         |                                  +--------------------------------+ |
-|   \     |     /                            | (Live Doppler vs. Range Heat)  | |
-|     \   |   /                              | Cyan (+) Civilian Detections   | |
-|       \ | /                                | Red (★) Hostile Drone Spike    | |
-| [270°]--+--[090° E]                        +--------------------------------+ |
-|       / | \                                                                   |
-|     /   |   \                              A-Scope (Range Power Profile)      |
-|   /     |     \                            +--------------------------------+ |
-|      [180° S]                              | Green: Echo Power (dB)         | |
-|                                            | Red: Adaptive CFAR Threshold   | |
-|   - 360° Rotating Sweep & Phosphor Decay   +--------------------------------+ |
-|   - Green Squares: Civilian Air Tracks                                        |
-|   - Flashing Red Star: Hostile Inbound UAV Fire Control & Interceptor HUD     |
-|   - Cyan Diamond: Mach 1.3 Missile         +--------------------------------+ |
-|   - Yellow Dashed: Predicted Intercept Lead| DIST-TO-TGT : 4,210 m          | |
-|   - Expanding Ring: Detonation Splash Zone | TIME-TO-GO  : 3.8 s            | |
-|                                            | KILL PROB   : 94 %             | |
-|                                            | STATUS      : TERMINAL HOMING  | |
-+-------------------------------------------------------------------------------+
-```
-
----
-
-## ⚔️ Interceptor Guidance: Proportional Navigation (PN)
-
-The surface-to-air interceptor employs **True Proportional Navigation**:
-
-$$\vec{a}_{\text{cmd}} = N \cdot V_c \cdot \dot{\lambda}_{\text{LOS}}$$
-
-Where:
-- $N = 4.0$ is the navigation constant.
-- $V_c = -\dot{R}$ is the closing speed between interceptor and drone.
-- $\dot{\lambda}_{\text{LOS}}$ is the Line-of-Sight rotation rate.
-
-When the missile closes within the lethal proximity blast radius ($R_{\text{rel}} < 220\text{ m}$), a proximity detonation triggers with an expanding shockwave animation, neutralizing the threat.
+| Parameter | Value | Description |
+| :--- | :--- | :--- |
+| **Operating Band** | X-Band ($10.0\text{ GHz}$) | Airborne and tactical air defense standard |
+| **Wavelength ($\lambda$)** | $0.02998\text{ m}$ ($3.0\text{ cm}$) | High spatial resolution |
+| **Phased Array** | $8 \times 8$ URA (64 Elements) | $\lambda/2$ element spacing |
+| **Antenna Directivity** | $52\text{ dBi}$ | Narrow beam high-gain pencil beam |
+| **Peak Power ($P_t$)** | $10\text{ kW}$ | Long-range tactical coverage |
+| **Chirp Bandwidth ($BW$)** | $12\text{ MHz}$ | Range resolution $\Delta R \approx 12.5\text{ m}$ |
+| **Pulse Width ($T_p$)** | $40\text{ \mu s}$ | Uncompressed pulse duration |
+| **PRF** | $10\text{ kHz}$ | Unambiguous velocity $\pm 37.5\text{ m/s}$ |
+| **Display Range** | $20.0\text{ km}$ | Tactical air surveillance perimeter |
+| **Critical Defense Ring** | $6.0\text{ km}$ | Inner red alert defense perimeter |
+| **Interceptor Speed** | $420\text{ m/s}$ (Mach 1.3+) | Surface-to-Air high-acceleration missile |
+| **Guidance Law** | True Proportional Nav ($N=4.0$) | Optimal non-maneuvering and evasive interception |
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-Cognitive Radar/
-├── cognitive_radar_live.m          # Live animated radar & drone interception system
-├── cognitive_radar_simulation.m    # Static signal processing and evaluation script
-├── cognitive_radar_results.png     # Static benchmark diagnostic figure
-└── README.md                       # Complete documentation and system architecture
+Cognitive-Radar-Matlab/
+├── cognitive_radar_live.m          # Real-time animated tactical radar & drone interception console
+├── cognitive_radar_simulation.m    # Static signal processing and evaluation benchmark script
+├── cognitive_radar_results.png     # Benchmark diagnostic and tracking error analysis figure
+└── README.md                       # Comprehensive documentation and system manual
 ```
 
 ---
 
-## 👨‍💻 Author
-**Sahilpreet Singh Virdi**
-GitHub: [@Sahilpreetsinghvirdi](https://github.com/Sahilpreetsinghvirdi)
+## 📜 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+
+**Developed with precision by [Sahilpreet Singh Virdi](https://github.com/Sahilpreetsinghvirdi)**  
+*Contributions, feature requests, and discussions are welcome! If you find this simulation useful, please consider giving it a ⭐!*
+
+</div>
